@@ -157,11 +157,20 @@ struct ContentView: View {
                     .font(.system(size: 50))
                     .padding(.leading)
                     .bold()
-                Text("\(upComingAssignments.count) Assignments")
-                    .font(.title3)
-                    .foregroundStyle(.gray)
-                    .padding(.bottom, 40)
-                    .padding(.leading)
+                if (upComingAssignments.count == 1){
+                    Text("\(upComingAssignments.count) Assignment")
+                        .font(.title3)
+                        .foregroundStyle(.gray)
+                        .padding(.bottom, 40)
+                        .padding(.leading)
+                }else {
+                    Text("\(upComingAssignments.count) Assignments")
+                        .font(.title3)
+                        .foregroundStyle(.gray)
+                        .padding(.bottom, 40)
+                        .padding(.leading)
+                }
+                
                
                 ForEach(upComingAssignments) { assignment in
                     AssignmentCard(className: assignment.className,
@@ -228,6 +237,13 @@ struct ContentView: View {
                 }
                 .padding(.horizontal)
                 
+                if (upComingAssignments.count == 0){
+                    Text("*You're all caught up!*")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                        .font(.title)
+                        .foregroundStyle(.gray)
+                    
+                }
                 
                 Spacer()
                 
@@ -270,8 +286,8 @@ struct ContentView: View {
                             ColorPicker("Assignment Color", selection: $newClassColor)
                                 .padding()
                             
+                            
                             Button(action: {
-                                
                                 if let id = editingAssignmentsID {
                                     guard let index = assignments.firstIndex(where: { $0.id == id }) else {
                                         return
@@ -303,7 +319,7 @@ struct ContentView: View {
                             }
                             .buttonStyle(.borderedProminent)
                             .controlSize(.large)
-
+                            .disabled(newAssignmentName.isEmpty)
                         }
                         
                         // button to close popup
