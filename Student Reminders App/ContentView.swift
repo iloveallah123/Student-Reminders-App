@@ -43,6 +43,7 @@ struct ContentView: View {
     @Environment(\.self) private var environment
     
     @State private var showPopup = false
+    @State private var showBulkPopup = false
     @State private var newAssignmentName = ""
     @State private var newClassName = ""
     @State private var newDueDate = Date()
@@ -52,8 +53,7 @@ struct ContentView: View {
     
     var upComingAssignments: [Assignment] {
         assignments.filter {assignment in
-            assignment.isCompleted == false
-        }
+            assignment.isCompleted == false}.sorted{first, second in first.dueDate < second.dueDate}
     }
     
     var completedAssignments: [Assignment]{
@@ -155,19 +155,20 @@ struct ContentView: View {
                 //header
                 Text("Upcoming")
                     .font(.system(size: 50))
+                    .padding(.bottom, 10)
                     .padding(.leading)
                     .bold()
                 if (upComingAssignments.count == 1){
                     Text("\(upComingAssignments.count) Assignment")
                         .font(.title3)
                         .foregroundStyle(.gray)
-                        .padding(.bottom, 40)
+                        .padding(.bottom, 20)
                         .padding(.leading)
                 }else {
                     Text("\(upComingAssignments.count) Assignments")
                         .font(.title3)
                         .foregroundStyle(.gray)
-                        .padding(.bottom, 40)
+                        .padding(.bottom, 20)
                         .padding(.leading)
                 }
                 
@@ -248,16 +249,22 @@ struct ContentView: View {
                 Spacer()
                 
                 //button to add assignments
-                Button(){
-                    openAssignmentForm()
-                } label: {
-                    Image(systemName: "plus.circle")
-                        .font(.system(size: 40))
+                HStack(){
+                    
+                    Spacer()
+                    
+                    Button(){
+                        openAssignmentForm()
+                    } label: {
+                        Image(systemName: "plus.circle")
+                            .font(.system(size: 40))
+                    }
+                    .font(.title)
+                    .bold()
+                    .controlSize(.extraLarge)
+                    .padding(.leading)
+                    .padding(.trailing)
                 }
-                .font(.title)
-                .bold()
-                .controlSize(.extraLarge)
-                .padding(.leading)
                 
                 //popup window for adding assignments
                 .sheet(isPresented: $showPopup){
@@ -276,16 +283,30 @@ struct ContentView: View {
                                 .padding(.leading)
                                 .padding(.trailing)
                             
+                            Button(){
+                                showBulkPopup = true
+                            } label: {
+                                Image(systemName: "folder.badge.plus")
+                                    .font(.system(size: 20))
+                                    .padding(5)
+                                Text("Bulk Add Assignments")
+                                    .font(.system(size: 16))
+                                    .padding(5)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.primary)
+                            
                             DatePicker(
                                 "Due Date",
                                 selection: $newDueDate,
                                 displayedComponents: [.date, .hourAndMinute]
                             )
-                            .padding()
+                            .padding(.leading)
+                            .padding(.trailing)
                             
                             ColorPicker("Assignment Color", selection: $newClassColor)
-                                .padding()
-                            
+                                .padding(.leading)
+                                .padding(.trailing)
                             
                             Button(action: {
                                 if let id = editingAssignmentsID {
