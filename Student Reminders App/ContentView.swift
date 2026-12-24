@@ -147,219 +147,234 @@ struct ContentView: View {
     }
     
     var body: some View {
-        ZStack(alignment: .topLeading){
-            Color(.systemBackground)
-                .ignoresSafeArea()
-            
-            VStack (alignment: .leading){
-                //header
-                Text("Upcoming")
-                    .font(.system(size: 50))
-                    .padding(.bottom, 10)
-                    .padding(.leading)
-                    .bold()
-                if (upComingAssignments.count == 1){
-                    Text("\(upComingAssignments.count) Assignment")
-                        .font(.title3)
-                        .foregroundStyle(.gray)
-                        .padding(.bottom, 20)
-                        .padding(.leading)
-                }else {
-                    Text("\(upComingAssignments.count) Assignments")
-                        .font(.title3)
-                        .foregroundStyle(.gray)
-                        .padding(.bottom, 20)
-                        .padding(.leading)
-                }
+        NavigationStack{
+            ZStack(alignment: .topLeading){
+                Color(.systemBackground)
+                    .ignoresSafeArea()
                 
-               
-                ForEach(upComingAssignments) { assignment in
-                    AssignmentCard(className: assignment.className,
-                                   assignmentName: assignment.assignmentName,
-                                   icon: assignment.icon,
-                                   dueDate: assignment.dueDate.formatted(
-                                    date: .abbreviated,
-                                    time: .omitted
-                                   ),
-                                   dueTime: assignment.dueDate.formatted(
-                                    date: .omitted,
-                                    time: .shortened
-                                   ),
-                                   classColor: Color(assignment.classColor),
-                                   isCompleted: assignment.isCompleted,
-                                   onToggleCompletion: {
-                        toggleCompletion(for: assignment.id)
-                    })
-                    .transition(.opacity)
-                    .contextMenu {
-                        Button("Edit Assignment") {
-                            openAssignmentForm(assignment)
-                        }
-                        Button(role: .destructive) {
-                            deleteAssignments(for: assignment.id)
-                        } label: {
-                            Label("Delete Assignment", systemImage: "trash")
+                VStack (alignment: .leading){
+                    //header
+                    Text("Upcoming")
+                        .font(.system(size: 50))
+                        .padding(.bottom, 10)
+                        .padding(.leading)
+                        .bold()
+                    if (upComingAssignments.count == 1){
+                        Text("\(upComingAssignments.count) Assignment")
+                            .font(.title3)
+                            .foregroundStyle(.gray)
+                            .padding(.bottom, 20)
+                            .padding(.leading)
+                    }else {
+                        Text("\(upComingAssignments.count) Assignments")
+                            .font(.title3)
+                            .foregroundStyle(.gray)
+                            .padding(.bottom, 20)
+                            .padding(.leading)
+                    }
+                    
+                    
+                    ForEach(upComingAssignments) { assignment in
+                        AssignmentCard(className: assignment.className,
+                                       assignmentName: assignment.assignmentName,
+                                       icon: assignment.icon,
+                                       dueDate: assignment.dueDate.formatted(
+                                        date: .abbreviated,
+                                        time: .omitted
+                                       ),
+                                       dueTime: assignment.dueDate.formatted(
+                                        date: .omitted,
+                                        time: .shortened
+                                       ),
+                                       classColor: Color(assignment.classColor),
+                                       isCompleted: assignment.isCompleted,
+                                       onToggleCompletion: {
+                            toggleCompletion(for: assignment.id)
+                        })
+                        .transition(.opacity)
+                        .contextMenu {
+                            Button("Edit Assignment") {
+                                openAssignmentForm(assignment)
+                            }
+                            Button(role: .destructive) {
+                                deleteAssignments(for: assignment.id)
+                            } label: {
+                                Label("Delete Assignment", systemImage: "trash")
+                            }
                         }
                     }
-                }
-                
-                DisclosureGroup("Completed (\(completedAssignments.count))") {
-                    VStack(spacing: 12) {
-                        ForEach(completedAssignments) { assignment in
-                            AssignmentCard(
-                                className: assignment.className,
-                                assignmentName: assignment.assignmentName,
-                                icon: assignment.icon,
-                                dueDate: assignment.dueDate.formatted(
-                                    date: .abbreviated,
-                                    time: .omitted
-                                ),
-                                dueTime: assignment.dueDate.formatted(
-                                    date: .omitted,
-                                    time: .shortened
-                                ),
-                                classColor: Color(assignment.classColor),
-                                isCompleted: assignment.isCompleted,
-                                onToggleCompletion: {
-                                    toggleCompletion(for: assignment.id)
-                                }
-                            )
-                            .contextMenu {
-                                Button(role: .destructive) {
-                                    deleteAssignments(for: assignment.id)
-                                } label: {
-                                    Label("Delete Assignment", systemImage: "trash")
+                    
+                    DisclosureGroup("Completed (\(completedAssignments.count))") {
+                        VStack(spacing: 12) {
+                            ForEach(completedAssignments) { assignment in
+                                AssignmentCard(
+                                    className: assignment.className,
+                                    assignmentName: assignment.assignmentName,
+                                    icon: assignment.icon,
+                                    dueDate: assignment.dueDate.formatted(
+                                        date: .abbreviated,
+                                        time: .omitted
+                                    ),
+                                    dueTime: assignment.dueDate.formatted(
+                                        date: .omitted,
+                                        time: .shortened
+                                    ),
+                                    classColor: Color(assignment.classColor),
+                                    isCompleted: assignment.isCompleted,
+                                    onToggleCompletion: {
+                                        toggleCompletion(for: assignment.id)
+                                    }
+                                )
+                                .contextMenu {
+                                    Button(role: .destructive) {
+                                        deleteAssignments(for: assignment.id)
+                                    } label: {
+                                        Label("Delete Assignment", systemImage: "trash")
+                                    }
                                 }
                             }
                         }
+                        .padding(.vertical, 8)
+                    }
+                    .padding(.horizontal)
+                    
+                    if (upComingAssignments.count == 0){
+                        Text("*You're all caught up!*")
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                            .font(.title)
+                            .foregroundStyle(.gray)
                         
                     }
-                    .padding(.vertical, 8)
-                }
-                .padding(.horizontal)
-                
-                if (upComingAssignments.count == 0){
-                    Text("*You're all caught up!*")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                        .font(.title)
-                        .foregroundStyle(.gray)
-                    
-                }
-                
-                Spacer()
-                
-                //button to add assignments
-                HStack(){
                     
                     Spacer()
                     
-                    Button(){
-                        openAssignmentForm()
-                    } label: {
-                        Image(systemName: "plus.circle")
-                            .font(.system(size: 40))
-                    }
-                    .font(.title)
-                    .bold()
-                    .controlSize(.extraLarge)
-                    .padding(.leading)
-                    .padding(.trailing)
-                }
-                
-                //popup window for adding assignments
-                .sheet(isPresented: $showPopup){
-                    ZStack{
-                        VStack(spacing: 20){
-                            Text(editingAssignmentsID == nil ? "Add Assignment" : "Edit Assignment")
-                                .font(.title)
-                            
-                            TextField("Assignment Name", text: $newAssignmentName)
-                                .textFieldStyle(.roundedBorder)
-                                .padding(.leading)
-                                .padding(.trailing)
-                            
-                            TextField("Class Name", text: $newClassName)
-                                .textFieldStyle(.roundedBorder)
-                                .padding(.leading)
-                                .padding(.trailing)
-                            
-                            Button(){
-                                showBulkPopup = true
-                            } label: {
-                                Image(systemName: "folder.badge.plus")
-                                    .font(.system(size: 20))
-                                    .padding(5)
-                                Text("Bulk Add Assignments")
-                                    .font(.system(size: 16))
-                                    .padding(5)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.primary)
-                            
-                            DatePicker(
-                                "Due Date",
-                                selection: $newDueDate,
-                                displayedComponents: [.date, .hourAndMinute]
-                            )
-                            .padding(.leading)
-                            .padding(.trailing)
-                            
-                            ColorPicker("Assignment Color", selection: $newClassColor)
-                                .padding(.leading)
-                                .padding(.trailing)
-                            
-                            Button(action: {
-                                if let id = editingAssignmentsID {
-                                    guard let index = assignments.firstIndex(where: { $0.id == id }) else {
-                                        return
-                                    }
-
-                                    assignments[index].assignmentName = newAssignmentName
-                                    assignments[index].className = newClassName
-                                    assignments[index].dueDate = newDueDate
-                                    assignments[index].classColor = newClassColor.resolve(in: environment)
-
-                                    saveAssignments()
-                                    showPopup = false
-                                    return
-                                }
-                                
-                                let assignment = Assignment(className: newClassName, assignmentName: newAssignmentName, icon: "book", dueDate: newDueDate, classColor: newClassColor.resolve(in: environment))
-                                
-                                assignments.append(assignment)
-                                saveAssignments()
-                                newAssignmentName = ""
-                                showPopup = false
-                             
-                            }) {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "square.and.arrow.down")
-                                    Text("Save")
-                                        .fontWeight(.semibold)
-                                }
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .controlSize(.large)
-                            .disabled(newAssignmentName.isEmpty)
-                        }
+                    //button to add assignments
+                    HStack(){
                         
-                        // button to close popup
+                        Spacer()
+                        
                         Button(){
-                            showPopup = false
+                            openAssignmentForm()
                         } label: {
-                            Image(systemName: "xmark.circle")
+                            Image(systemName: "plus.circle")
                                 .font(.system(size: 40))
                         }
-                        .controlSize(.extraLarge)
+                        .font(.title)
                         .bold()
-                        .padding()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                        .controlSize(.extraLarge)
+                        .padding(.leading)
+                        .padding(.trailing)
+                    }
+                    
+                    //popup window for adding assignments
+                    .sheet(isPresented: $showPopup){
+                            ZStack{
+                                VStack(spacing: 20){
+                                    Text(editingAssignmentsID == nil ? "Add Assignment" : "Edit Assignment")
+                                        .font(.title)
+                                    
+                                    TextField("Assignment Name", text: $newAssignmentName)
+                                        .textFieldStyle(.roundedBorder)
+                                        .padding(.leading)
+                                        .padding(.trailing)
+                                    
+                                    TextField("Class Name", text: $newClassName)
+                                        .textFieldStyle(.roundedBorder)
+                                        .padding(.leading)
+                                        .padding(.trailing)
+                                    
+                                    
+                                    
+                                    Button(){
+                                        showBulkPopup = true
+                                    } label: {
+                                        Image(systemName: "folder.badge.plus")
+                                            .font(.system(size: 20))
+                                            .padding(5)
+                                        Text("Bulk Add Assignments")
+                                            .font(.system(size: 16))
+                                            .padding(5)
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .tint(.primary)
+                                    
+                                    
+                                    
+                                    DatePicker(
+                                        "Due Date",
+                                        selection: $newDueDate,
+                                        displayedComponents: [.date, .hourAndMinute]
+                                    )
+                                    .padding(.leading)
+                                    .padding(.trailing)
+                                    
+                                    ColorPicker("Assignment Color", selection: $newClassColor)
+                                        .padding(.leading)
+                                        .padding(.trailing)
+                                    
+                                    Button(action: {
+                                        if let id = editingAssignmentsID {
+                                            guard let index = assignments.firstIndex(where: { $0.id == id }) else {
+                                                return
+                                            }
+                                            
+                                            assignments[index].assignmentName = newAssignmentName
+                                            assignments[index].className = newClassName
+                                            assignments[index].dueDate = newDueDate
+                                            assignments[index].classColor = newClassColor.resolve(in: environment)
+                                            
+                                            saveAssignments()
+                                            showPopup = false
+                                            return
+                                        }
+                                        
+                                        let assignment = Assignment(className: newClassName, assignmentName: newAssignmentName, icon: "book", dueDate: newDueDate, classColor: newClassColor.resolve(in: environment))
+                                        
+                                        assignments.append(assignment)
+                                        saveAssignments()
+                                        newAssignmentName = ""
+                                        showPopup = false
+                                        
+                                    }) {
+                                        HStack(spacing: 8) {
+                                            Image(systemName: "square.and.arrow.down")
+                                            Text("Save")
+                                                .fontWeight(.semibold)
+                                        }
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .controlSize(.large)
+                                    .disabled(newAssignmentName.isEmpty)
+                                }
+                                
+                                // button to close popup
+                                Button(){
+                                    showPopup = false
+                                } label: {
+                                    Image(systemName: "xmark.circle")
+                                        .font(.system(size: 40))
+                                }
+                                .controlSize(.extraLarge)
+                                .bold()
+                                .padding()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                            }
+                            .fullScreenCover(isPresented: $showBulkPopup) {
+                                BulkAdd(showBulkPopup: $showBulkPopup) { payload in
+                                    
+                                    let service = OpenRouterService()
+                                    
+                                    return try await service.sendRequest(
+                                        text: payload.text
+                                    )
+                                }
+                            }
                     }
                 }
             }
-        }
-        .onAppear{
-            loadAssignments()
+            .onAppear{
+                loadAssignments()
+            }
         }
     }
 }
