@@ -7,6 +7,7 @@
 
 import SwiftUI
 import UIKit
+import PhotosUI
 
 struct BulkImportPayload {
     let text: String
@@ -25,6 +26,8 @@ struct BulkAdd: View {
     @State private var pastedImages: [UIImage] = []
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @State private var selectedPhotos: [PhotosPickerItem] = []
+    @State private var showPhotoPicker = false
     
     var body: some View {
         ZStack {
@@ -81,7 +84,29 @@ struct BulkAdd: View {
                         }
                     )
                     .frame(minHeight: 140, maxHeight: 240)
+                    
+                    Menu {
+                        Button{
+                            print("camera selected")
+                        } label: {
+                            Label("Take Photo", systemImage: "camera")
+                        }
+                        Button {
+                            showPhotoPicker = true
+                        } label: {
+                            Label("Photo Library", systemImage: "photo.on.rectangle.angled")
+                        }
+                        Button {
+                            print("files selected")
+                        } label: {
+                            Label("Choose Files", systemImage: "folder")
+                        }
+                    } label: {
+                        Image(systemName: "plus.circle")
+                            .font(.system(size: 30))
+                    }
                 }
+                .disabled(isLoading || !selectedPhotos.isEmpty)
                 .padding(10)
                 .background(
                     RoundedRectangle(cornerRadius: 10)
@@ -109,7 +134,24 @@ struct BulkAdd: View {
                         }
 
                         do {
-                            let result = try await onSubmit(payload)
+                            let ocr = OCRService()
+                            var allText: [String] = [payload.text]
+                            
+                            for image in payload.imageDataList{
+                                let extractedText = try await ocr.extractText(from: image)
+                                allText.append(extractedText)
+                            }
+                            
+                            let combinedText = allText.joined(separator: "\n\n")
+                            
+                            print(combinedText)
+                            
+                            let combinedPayload = BulkImportPayload(
+                                text: combinedText,
+                                imageDataList: []
+                            )
+                            
+                            let result = try await onSubmit(combinedPayload)
                             print(result)
                             showBulkPopup = false
                         } catch {
@@ -130,6 +172,7 @@ struct BulkAdd: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                 }
+                .disabled(isLoading || !selectedPhotos.isEmpty)
                 .buttonStyle(.borderedProminent)
                 .disabled(inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && pastedImages.isEmpty)
                 .padding(.horizontal)
@@ -139,6 +182,38 @@ struct BulkAdd: View {
                         Text(errorMessage)
                             .foregroundStyle(.red)
                     }
+            }
+        }
+        .photosPicker(
+            isPresented: $showPhotoPicker,
+            selection: $selectedPhotos,
+            maxSelectionCount: 10,
+            selectionBehavior: .ordered,
+            matching: .images
+        )
+        
+        .onChange(of: selectedPhotos) { _, newPhotos in
+            guard !newPhotos.isEmpty else { return }
+
+            Task {
+                defer {
+                    selectedPhotos = []
+                }
+
+                for photo in newPhotos {
+                    do {
+                        if let data = try await photo.loadTransferable(type: Data.self),
+                           let image = UIImage(data: data) {
+
+                            pastedImages.append(image)
+                        } else {
+                            errorMessage = "Could not read image."
+                        }
+                    } catch {
+                        errorMessage = "Could not load photo."
+                        print(error)
+                    }
+                }
             }
         }
     }
